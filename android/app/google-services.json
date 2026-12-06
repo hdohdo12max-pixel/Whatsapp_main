@@ -1,43 +1,26 @@
 {
   "project_info": {
-    "project_number": "546079063155",
-    "project_id": "whatsup-main-c6360",
-    "storage_bucket": "whatsup-main-c6360.appspot.com"
+    "project_number": "881177600243",
+    "project_id": "adaiapp",
+    "storage_bucket": "adaiapp.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:546079063155:android:7b6dd289bf0cf6cdcfbe06",
+        "mobilesdk_app_id": "1:881177600243:android:e21f2fa155a1a8eaf65786",
         "android_client_info": {
           "package_name": "com.tauseef.whatsappclone"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "546079063155-r5ldpccig27855p3034g7iavg05msq55.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyB_dGQTlzr66HieQGNoNbAY1xWUBcTbO_U"
+          "current_key": "AIzaSyB3VufAbmjks6KtoLvRLBLgSlL9b1gYemk"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "546079063155-r5ldpccig27855p3034g7iavg05msq55.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "546079063155-sqmiftvot2ltfv23m2p9oinr7prka1mb.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.tauseef.whatsappclone"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
