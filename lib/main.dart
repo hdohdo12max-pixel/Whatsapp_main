@@ -18,13 +18,31 @@ import 'package:whatsapp_clone/theme/theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp();
+    }
+  } catch (e) {
+    debugPrint('Firebase init error: $e');
+  }
 
-  await SharedPref.init();
-  await IsarDb.init();
-  await DeviceStorage.init();
+  try {
+    await SharedPref.init();
+  } catch (e) {
+    debugPrint('SharedPref init error: $e');
+  }
+
+  try {
+    await IsarDb.init();
+  } catch (e) {
+    debugPrint('IsarDb init error: $e');
+  }
+
+  try {
+    await DeviceStorage.init();
+  } catch (e) {
+    debugPrint('DeviceStorage init error: $e');
+  }
 
   ErrorWidget.builder = (details) => CustomErrorWidget(details: details);
   return runApp(
