@@ -28,7 +28,8 @@ class TaskSnapshot {
 
 class UploadTask {
   final Future<TaskSnapshot> _future;
-  UploadTask(this._future);
+  final Reference ref;
+  UploadTask(this._future, this.ref);
 
   Future<TaskSnapshot> then<R>(FutureOr<R> Function(TaskSnapshot) onValue, {Function? onError}) async {
     try {
@@ -72,8 +73,10 @@ class FirebaseStorageRepo {
 
   Future<UploadTask> uploadFileToFirebase(File file, String path) async {
     final future = _uploadToSupabase(file, path);
-    return UploadTask(future);
+    return UploadTask(future, Reference(_lastUrl(path)));
   }
+
+  String _lastUrl(String path) => "$_supabaseUrl/storage/v1/object/public/$_bucket/${path.startsWith("/") ? path.substring(1) : path}";
 
   Future<TaskSnapshot> _uploadToSupabase(File file, String path) async {
     final cleanPath = path.startsWith('/') ? path.substring(1) : path;

@@ -45,7 +45,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
-          builder: (context) => UserDetails(phone: phone),
+          builder: (context) => UserProfileCreationPage(phone: phone),
         ),
         (route) => false,
       );
