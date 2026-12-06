@@ -45,6 +45,26 @@ class UploadTask {
   Stream<TaskSnapshot>? get snapshotEvents => null;
 }
 
+
+class DownloadTask {
+  final Future<TaskSnapshot> _future;
+  DownloadTask(this._future);
+
+  Future<TaskSnapshot> then<R>(FutureOr<R> Function(TaskSnapshot) onValue, {Function? onError}) async {
+    try {
+      final snap = await _future;
+      await onValue(snap);
+      return snap;
+    } catch (e) {
+      if (onError != null) onError(e);
+      rethrow;
+    }
+  }
+
+  Future<void> cancel() async {}
+  Stream<TaskSnapshot>? get snapshotEvents => null;
+}
+
 class FirebaseStorageRepo {
   static const String _supabaseUrl = 'https://supabase.co';
   static const String _supabaseKey = 'sb_publishable_AIAwp8yLix1El8khEuv8Pg_kodHlyCe';
@@ -77,5 +97,25 @@ class FirebaseStorageRepo {
 
     final publicUrl = '$_supabaseUrl/storage/v1/object/public/$_bucket/$cleanPath';
     return TaskSnapshot(Reference(publicUrl));
+  }
+
+  Future<DownloadTask> downloadFileFromFirebase(String url, String path) async {
+    final future = _downloadFromUrl(url, path);
+    return DownloadTask(future);
+  }
+
+  Future<TaskSnapshot> _downloadFromUrl(String url, String path) async {
+    final response = await http.get(Uri.parse(url));
+    if (response.statusCode != 200) {
+      throw Exception('Download failed: ${response.statusCode}');
+    }
+    final file = File(path);
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(response.bodyBytes);
+    return TaskSnapshot(
+      Reference(url),
+      bytesTransferred: response.bodyBytes.length,
+      totalBytes: response.bodyBytes.length,
+    );
   }
 }

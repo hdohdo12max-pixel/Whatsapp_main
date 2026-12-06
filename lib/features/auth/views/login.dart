@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatsapp_clone/features/auth/views/user_details.dart';
 import 'package:whatsapp_clone/shared/models/user.dart';
-import 'package:whatsapp_clone/shared/utils/snackbars.dart';
 import 'package:whatsapp_clone/shared/widgets/buttons.dart';
 import 'package:whatsapp_clone/theme/theme.dart';
 
@@ -26,7 +25,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final phoneNum = _phoneController.text.trim().replaceAll(' ', '');
 
     if (email.isEmpty || password.isEmpty || phoneNum.isEmpty) {
-      showSnackBar(context: context, content: 'يرجى إدخال البريد الإلكتروني وكلمة المرور ورقم الهاتف');
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('يرجى إدخال البريد الإلكتروني وكلمة المرور ورقم الهاتف')));
       return;
     }
 
@@ -46,16 +45,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
-          builder: (context) => UserDetailsPage(phone: phone),
+          builder: (context) => UserDetails(phone: phone),
         ),
         (route) => false,
       );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
-      showSnackBar(
-        context: context,
-        content: e.message ?? 'فشل تسجيل الدخول، تأكد من بيانات حساب العائلة',
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'فشل تسجيل الدخول، تأكد من بيانات حساب العائلة')));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
