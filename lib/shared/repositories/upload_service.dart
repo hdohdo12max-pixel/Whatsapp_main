@@ -3,14 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'firebase_storage.dart';
 
 class UploadService {
-  final Map<String, FakeUploadTask> _uploadTasks = {};
+  final Map<String, UploadTask> _uploadTasks = {};
   static UploadService instance = UploadService();
 
   static Future<void> upload({
     required String taskId,
     required File file,
     required String path,
-    required void Function(FakeTaskSnapshot) onUploadDone,
+    required void Function(TaskSnapshot) onUploadDone,
     required void Function() onUploadError,
   }) async {
     final uploadTask = await ProviderContainer()
@@ -34,7 +34,7 @@ class UploadService {
     instance._uploadTasks.remove(taskId);
   }
 
-  static Stream<FakeTaskSnapshot>? getUploadStream(String taskId) {
+  static Stream<TaskSnapshot>? getUploadStream(String taskId) {
     final task = instance._uploadTasks[taskId];
     if (task == null) return null;
     return task.snapshotEvents;

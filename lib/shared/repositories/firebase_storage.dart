@@ -5,22 +5,22 @@ import 'package:http/http.dart' as http;
 
 final firebaseStorageRepoProvider = Provider((ref) => FirebaseStorageRepo());
 
-class FakeReference {
+class Reference {
   final String publicUrl;
-  FakeReference(this.publicUrl);
+  Reference(this.publicUrl);
   Future<String> getDownloadURL() async => publicUrl;
 }
 
-class FakeTaskSnapshot {
-  final FakeReference ref;
-  FakeTaskSnapshot(this.ref);
+class TaskSnapshot {
+  final Reference ref;
+  TaskSnapshot(this.ref);
 }
 
-class FakeUploadTask {
-  final Future<FakeTaskSnapshot> _future;
-  FakeUploadTask(this._future);
+class UploadTask {
+  final Future<TaskSnapshot> _future;
+  UploadTask(this._future);
 
-  Future<FakeTaskSnapshot> then<R>(FutureOr<R> Function(FakeTaskSnapshot) onValue, {Function? onError}) async {
+  Future<TaskSnapshot> then<R>(FutureOr<R> Function(TaskSnapshot) onValue, {Function? onError}) async {
     try {
       final snap = await _future;
       await onValue(snap);
@@ -32,7 +32,7 @@ class FakeUploadTask {
   }
 
   Future<void> cancel() async {}
-  Stream<FakeTaskSnapshot>? get snapshotEvents => null;
+  Stream<TaskSnapshot>? get snapshotEvents => null;
 }
 
 class FirebaseStorageRepo {
@@ -40,12 +40,12 @@ class FirebaseStorageRepo {
   static const String _supabaseKey = 'sb_publishable_AIAwp8yLix1El8khEuv8Pg_kodHlyCe';
   static const String _bucket = 'media';
 
-  Future<FakeUploadTask> uploadFileToFirebase(File file, String path) async {
+  Future<UploadTask> uploadFileToFirebase(File file, String path) async {
     final future = _uploadToSupabase(file, path);
-    return FakeUploadTask(future);
+    return UploadTask(future);
   }
 
-  Future<FakeTaskSnapshot> _uploadToSupabase(File file, String path) async {
+  Future<TaskSnapshot> _uploadToSupabase(File file, String path) async {
     final cleanPath = path.startsWith('/') ? path.substring(1) : path;
     final uploadUri = Uri.parse('$_supabaseUrl/storage/v1/object/$_bucket/$cleanPath');
     final bytes = await file.readAsBytes();
@@ -66,6 +66,6 @@ class FirebaseStorageRepo {
     }
 
     final publicUrl = '$_supabaseUrl/storage/v1/object/public/$_bucket/$cleanPath';
-    return FakeTaskSnapshot(FakeReference(publicUrl));
+    return TaskSnapshot(Reference(publicUrl));
   }
 }
