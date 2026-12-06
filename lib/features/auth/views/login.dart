@@ -1,17 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:whatsapp_clone/features/auth/domain/auth_service.dart';
-
-import 'package:whatsapp_clone/features/auth/controllers/login_controller.dart';
-import 'package:whatsapp_clone/features/auth/views/verification.dart';
-
-import 'package:whatsapp_clone/shared/utils/shared_pref.dart';
+import 'package:whatsapp_clone/features/auth/views/user_details.dart';
+import 'package:whatsapp_clone/shared/models/user.dart';
 import 'package:whatsapp_clone/shared/utils/snackbars.dart';
 import 'package:whatsapp_clone/shared/widgets/buttons.dart';
 import 'package:whatsapp_clone/theme/theme.dart';
-
-import '../../../shared/models/user.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -21,233 +15,110 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
-  bool gotKeyboardHeight = false;
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _phoneController = TextEditingController();
+  bool _isLoading = false;
 
-  @override
-  void initState() {
-    ref.read(loginControllerProvider.notifier).init(() async {
-      if (gotKeyboardHeight) return;
+  Future<void> _signIn() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+    final phoneNum = _phoneController.text.trim().replaceAll(' ', '');
 
-      double keyboardSize = MediaQuery.of(context).viewInsets.bottom;
+    if (email.isEmpty || password.isEmpty || phoneNum.isEmpty) {
+      showSnackBar(context: context, content: 'يرجى إدخال البريد الإلكتروني وكلمة المرور ورقم الهاتف');
+      return;
+    }
 
-      SharedPref.instance.setDouble('keyboardHeight', keyboardSize);
+    setState(() => _isLoading = true);
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
-      if (keyboardSize < 300) return;
-      gotKeyboardHeight = true;
-    });
-    super.initState();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    ref.listen(verificationCodeProvider, (previous, next) {
-      final formattedPhoneNumber =
-          '+${ref.read(loginControllerProvider).phoneCode.trim()} ${ref.read(loginControllerProvider.notifier).phoneNumberController.text.trim()}';
+      if (!mounted) return;
       final phone = Phone(
-        code: '+${ref.read(loginControllerProvider).phoneCode.trim()}',
-        number: ref
-            .read(loginControllerProvider.notifier)
-            .phoneNumberController
-            .text
-            .replaceAll(' ', '')
-            .replaceAll('-', '')
-            .replaceAll('(', '')
-            .replaceAll(')', ''),
-        formattedNumber: formattedPhoneNumber,
+        code: '+964',
+        number: phoneNum,
+        formattedNumber: '+964$phoneNum',
       );
 
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
-          builder: (context) => VerificationPage(phone: phone),
+          builder: (context) => UserDetailsPage(phone: phone),
         ),
         (route) => false,
       );
-
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       showSnackBar(
         context: context,
-        content: "OTP Sent!",
-        type: SnacBarType.info,
+        content: e.message ?? 'فشل تسجيل الدخول، تأكد من بيانات حساب العائلة',
       );
-    });
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final selectedCountry = ref.watch(loginControllerProvider);
+  @override
+  Widget build(BuildContext context) {
     final colorTheme = Theme.of(context).custom.colorTheme;
-
     return Scaffold(
-      resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: colorTheme.statusBarColor,
-          statusBarIconBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.light
-                  : Brightness.dark,
-          systemNavigationBarColor: colorTheme.navigationBarColor,
-          systemNavigationBarDividerColor: colorTheme.navigationBarColor,
-        ),
-        backgroundColor: colorTheme.backgroundColor,
-        title: Text(
-          'Enter your phone number',
-          style: TextStyle(color: colorTheme.textColor1),
-        ),
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? colorTheme.backgroundColor
+            : colorTheme.appBarColor,
+        title: const Text('تسجيل دخول العائلة'),
         centerTitle: true,
-        actions: [
-          Icon(
-            Icons.more_vert_rounded,
-            color: colorTheme.greyColor,
-          ),
-          const SizedBox(width: 16)
-        ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const SizedBox(height: 25),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 29.0),
-            child: RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
-                style: TextStyle(color: colorTheme.textColor1),
-                children: [
-                  const TextSpan(
-                    text: 'WhatsApp will need to verify your phone number. ',
-                  ),
-                  TextSpan(
-                    text: 'What\'s my number?',
-                    style: TextStyle(color: colorTheme.blueColor),
-                  ),
-                ],
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            children: [
+              const Text(
+                'أدخل البريد الإلكتروني وكلمة المرور الخاصة بك ورقم هاتفك للتعريف داخل العائلة',
+                textAlign: TextAlign.center,
               ),
-            ),
-          ),
-          GestureDetector(
-            onTap: () => ref
-                .read(loginControllerProvider.notifier)
-                .showCountryPage(context),
-            child: Container(
-              padding: const EdgeInsets.only(top: 18.0),
-              width: 0.60 * screenWidth,
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: colorTheme.greenColor,
-                    width: 1,
-                  ),
+              const SizedBox(height: 24),
+              TextField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'البريد الإلكتروني (Email)',
+                  border: OutlineInputBorder(),
                 ),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      selectedCountry.displayNameNoCountryCode,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => ref
-                        .read(loginControllerProvider.notifier)
-                        .showCountryPage(context),
-                    child: Icon(
-                      Icons.arrow_drop_down,
-                      color: colorTheme.greenColor,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 16),
+              TextField(
+                controller: _passwordController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'كلمة المرور (Password)',
+                  border: OutlineInputBorder(),
+                ),
               ),
-            ),
-          ),
-          SizedBox(
-            width: 0.75 * screenWidth,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 0.25 * (screenWidth * 0.60),
-                  child: TextField(
-                    onChanged: (value) {
-                      ref
-                          .read(loginControllerProvider.notifier)
-                          .onPhoneCodeChanged(value);
-                    },
-                    keyboardType: TextInputType.phone,
-                    textAlign: TextAlign.center,
-                    cursorColor: colorTheme.greenColor,
-                    controller: ref
-                        .read(loginControllerProvider.notifier)
-                        .phoneCodeController,
-                    decoration: InputDecoration(
-                      prefixText: '+ ',
-                      enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: colorTheme.greenColor,
-                          width: 1,
-                        ),
-                      ),
-                      focusedBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: colorTheme.greenColor,
-                          width: 2,
-                        ),
-                      ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'رقم الهاتف العراقي (بدون 0 بالبداية مثل 770...)',
+                  prefixText: '+964 ',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const Spacer(),
+              _isLoading
+                  ? const CircularProgressIndicator()
+                  : GreenElevatedButton(
+                      onPressed: _signIn,
+                      text: 'دخول',
                     ),
-                  ),
-                ),
-                SizedBox(
-                  width: 0.05 * (screenWidth * 0.60),
-                ),
-                SizedBox(
-                  width: 0.70 * (screenWidth * 0.60),
-                  child: TextField(
-                    autofocus: true,
-                    keyboardType: TextInputType.phone,
-                    cursorColor: colorTheme.greenColor,
-                    controller: ref
-                        .read(loginControllerProvider.notifier)
-                        .phoneNumberController,
-                    decoration: InputDecoration(
-                      hintText: 'Phone number',
-                      enabledBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: colorTheme.greenColor,
-                          width: 1,
-                        ),
-                      ),
-                      focusedBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: colorTheme.greenColor,
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 16.0),
-            child: Text(
-              'Carrier charges may apply.',
-              style: TextStyle(color: colorTheme.textColor2),
-            ),
-          ),
-          const Expanded(
-            child: SizedBox(
-              height: double.infinity,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 140, vertical: 12),
-            child: GreenElevatedButton(
-              onPressed: () => ref
-                  .read(loginControllerProvider.notifier)
-                  .onNextBtnPressed(context),
-              text: 'Next',
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
