@@ -212,7 +212,7 @@ class ChatInputContainer extends ConsumerStatefulWidget {
 
 class _ChatInputContainerState extends ConsumerState<ChatInputContainer>
     with WidgetsBindingObserver {
-  double keyboardHeight = SharedPref.instance.getDouble('keyboardHeight')!;
+  double keyboardHeight = (SharedPref.instance.getDouble('keyboardHeight') ?? 260.0);
   bool isKeyboardVisible = false;
   late final StreamSubscription<bool> _keyboardSubscription;
   final _focusNode = FocusNode();
