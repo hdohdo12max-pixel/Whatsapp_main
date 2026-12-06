@@ -11,9 +11,19 @@ class Reference {
   Future<String> getDownloadURL() async => publicUrl;
 }
 
+enum TaskState { paused, running, success, canceled, error }
+
 class TaskSnapshot {
   final Reference ref;
-  TaskSnapshot(this.ref);
+  final int bytesTransferred;
+  final int totalBytes;
+  final TaskState state;
+  TaskSnapshot(
+    this.ref, {
+    this.bytesTransferred = 100,
+    this.totalBytes = 100,
+    this.state = TaskState.success,
+  });
 }
 
 class UploadTask {
